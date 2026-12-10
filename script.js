@@ -20,6 +20,15 @@ function Book(title, author, pagesCount, isRead) {
     return `${this.title} by ${this.author},${this.pagesCount} pages, ${this.isRead} yet`;
   };
 }
+
+Book.prototype.toggleRead = function () {
+  if (this.isRead == "not read") {
+    this.isRead = "is read";
+  } else {
+    this.isRead = "not read";
+  }
+};
+
 function addBookToLibrary(title, author, pagesCount, isRead) {
   const book = new Book(title, author, pagesCount, isRead);
   myLibrary.push(book);
@@ -50,6 +59,13 @@ function displayBooks() {
       const bookID = event.currentTarget.getAttribute("data-book-id");
       deleteBook(bookID);
     });
+    const toggleReadBtn = document.createElement("button");
+    toggleReadBtn.innerText = "Change Read Status";
+    toggleReadBtn.setAttribute("data-book-id", book.id);
+    toggleReadBtn.addEventListener("click", (event) => {
+      const bookID = event.currentTarget.getAttribute("data-book-id");
+      toggleReadSwitch(bookID);
+    });
     const bookAuthor = document.createElement("h4");
     bookAuthor.classList.add("book-author");
     const bookPages = document.createElement("h5");
@@ -60,7 +76,14 @@ function displayBooks() {
     bookAuthor.innerText = book.author;
     bookPages.innerText = book.pagesCount;
     bookStatus.innerText = book.isRead;
-    bookCard.append(bookName, bookAuthor, bookPages, bookStatus, removeBook);
+    bookCard.append(
+      bookName,
+      bookAuthor,
+      bookPages,
+      bookStatus,
+      removeBook,
+      toggleReadBtn,
+    );
   });
 }
 displayBooks();
@@ -69,7 +92,11 @@ function deleteBook(id) {
   myLibrary = myLibrary.filter((book) => book.id !== id);
   displayBooks();
 }
-
+function toggleReadSwitch(id) {
+  const book = myLibrary.find((book) => book.id === id);
+  book.toggleRead();
+  displayBooks();
+}
 addBtn.addEventListener("click", () => {
   bookDialog.showModal();
 });
