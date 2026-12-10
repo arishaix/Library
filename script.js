@@ -8,7 +8,7 @@ const isRead = document.getElementById("isRead");
 const addBtn = document.getElementById("addBookBtn");
 const cancelBtn = document.getElementById("cancelBtn");
 
-const myLibrary = [];
+let myLibrary = [];
 
 function Book(title, author, pagesCount, isRead) {
   this.id = crypto.randomUUID();
@@ -43,6 +43,13 @@ function displayBooks() {
     bookLibrary.appendChild(bookCard);
     const bookName = document.createElement("h3");
     bookName.classList.add("book-title");
+    const removeBook = document.createElement("button");
+    removeBook.innerText = "X";
+    removeBook.setAttribute("data-book-id", book.id);
+    removeBook.addEventListener("click", (event) => {
+      const bookID = event.currentTarget.getAttribute("data-book-id");
+      deleteBook(bookID);
+    });
     const bookAuthor = document.createElement("h4");
     bookAuthor.classList.add("book-author");
     const bookPages = document.createElement("h5");
@@ -53,10 +60,15 @@ function displayBooks() {
     bookAuthor.innerText = book.author;
     bookPages.innerText = book.pagesCount;
     bookStatus.innerText = book.isRead;
-    bookCard.append(bookName, bookAuthor, bookPages, bookStatus);
+    bookCard.append(bookName, bookAuthor, bookPages, bookStatus, removeBook);
   });
 }
 displayBooks();
+
+function deleteBook(id) {
+  myLibrary = myLibrary.filter((book) => book.id !== id);
+  displayBooks();
+}
 
 addBtn.addEventListener("click", () => {
   bookDialog.showModal();
@@ -67,7 +79,7 @@ bookForm.addEventListener("submit", (event) => {
   let titleValue = title.value;
   let authorValue = author.value;
   let pagesValue = pages.value;
-  let isReadValue = isRead.value ? "is read" : "not read";
+  let isReadValue = isRead.checked ? "is read" : "not read";
   addBookToLibrary(titleValue, authorValue, pagesValue, isReadValue);
   displayBooks();
   bookForm.reset();
